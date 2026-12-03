@@ -19,7 +19,7 @@ from osgeo import gdal,osr
 
 
 def arr2geotiff(arr,filename,epsg,ulx,uly,dx,dy,skew = [0,0]):
-    # array to Geotiff
+    # array to Geotiff;  raster
     height,width = arr.shape
     driver = gdal.GetDriverByName("GTiff")
     dataset = driver.Create(filename, width, height, 1, gdal.GDT_Float32)
