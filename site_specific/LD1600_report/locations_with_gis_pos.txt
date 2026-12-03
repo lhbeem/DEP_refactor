@@ -1,0 +1,60 @@
+There are 261 locations without positins in the LD1600 database
+There are 57 locations with positions in GIS
+
+CAMPBELL                      37197
+151 LONGVIEW DR               146316
+1268 MEADOW RD                155506
+361 DIAMOND HILL RD           29307
+381 MAPLE RIDGE RD            28947
+175 MIGHTY STREET             28824
+354 MAPLE RIDGE RD            28947
+151 LOWER FLYING POINT ROAD   29848
+72 MILL ST                    28070
+35 FROST HILL RD              161747
+407 MAPLE RIDGE RD            28947
+66 BEECH HILL RD              28607
+4 HENSHAW ROAD                31110
+16 DUCK POND LANE - BARN WELL 30045
+32 FROST HILL RD              161747
+39 CATHANCE FARM LANE         155506
+18 DAVIDS WAY                 141361
+33 HARDING BRIDGE RD          27355
+159 MIGHTY STREET             28824
+72 LIBBY HILL RD              27825
+14 STANLEY LANE               29848
+67 FALL MILL RD               161747
+31 WINTER RD                  29989
+778 ALEWIVE RD                29965
+304 LOON LAKE RD              29989
+63 WINTER RD                  29989
+44 BIG SNOW WAY               29989
+22 FALL MILL RD               161747
+48 SUGAR HILL DR              161489
+28 STAGECOACH RD              29328
+5 TWO ROD ROAD                28896
+12 FOX RUN DRIVE              95102
+80 DOW RD                     27342
+17 MAYFIELD PL                29848
+340 MAPLE RIDGE RD            28947
+22 FROST HILL RD              161747
+LEVESQUE                      141433
+72 DOW RD                     27342
+39 FROST HILL RD              161747
+388 DIAMOND HILL RD           29307
+279 BROOKS RD                 31027
+150 LONGVIEW DR               146316
+2 CLIFFORD COMMONS            151831
+50 BIG SNOW WAY               29989
+45 FALL MILL RD               161747
+1210 MEADOW RD                29328
+19 LUPINE LANE                29333
+6 DEVON PASTURE LN            30055
+334 MAPLE RIDGE RD            28947
+2893 WEST RIVER ROAD          30016
+182 RYDER RD                  30603
+375 DIAMOND HILL RD           29307
+385 DIAMOND HILL RD           29307
+90 DAVIS ROAD                 146608
+38 FROST HILL RD              161747
+389 GOSHEN RD                 157426
+403 LANG HILL HIGHWAY         29804

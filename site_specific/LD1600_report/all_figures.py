@@ -13,6 +13,7 @@ sys.path.append(os.path.join(base_folder,'../../lookup'))
 import numpy as np
 import matplotlib.pylab as pl
 from matplotlib.lines import Line2D
+import matplotlib.patches as mpatches
 import pandas as pd
 import geopandas as gpd
 import math 
@@ -29,12 +30,25 @@ time0 = time.time()
 LD1600 Report General Figures
 '''
 
+pl.rcParams.update({
+    "font.family": "sans-serif",          # Generic family: 'sans-serif', 'serif', 'monospace'
+    "font.sans-serif": ["Arial"],         # Specific font(s) to prioritize
+    "font.size": 12,                      # Base font size in points
+    "axes.titlesize": 12,                 # Title font size
+    "axes.labelsize": 12,                 # X and Y axis label size
+    "xtick.labelsize": 12,                # X tick label size
+    "ytick.labelsize": 12,                # Y tick label size
+    "legend.fontsize": 12                 # Legend text size
+})
+
+
+
 class palette:
     blue = '#557fba'
     red = '#bf5550'
     green = '#99bb62'
     purple = '#82649f'
-    orange = 'tab:orange'
+    orange = '#d4a359'
 
 class pie_color:
     nd = palette.orange
@@ -86,7 +100,6 @@ def row2dict(df):
     data = dict(data)
     return data
 
-# todo representative_concentration. try Building a list of dictionarys then make dataframe (adding to a big dataframe gets slow)
 def representative_concentration(df,params=True):
      
     if params == True:
@@ -116,6 +129,32 @@ def representative_concentration(df,params=True):
     return out_data
 
 
+def initial_sample(df,params=True):
+    if params == True:
+        use_params = set(df.PARAMETER)
+    else:
+        use_params = params
+    
+    unique_locations = set(df.SAMPLE_POINT_SEQ)
+    rows = []
+    
+    for loc in tqdm.tqdm(unique_locations):
+        loc_data2 = df[df.SAMPLE_POINT_SEQ == loc]
+        for param in use_params:
+            loc_data = loc_data2[loc_data2.PARAMETER == param]
+            if len(loc_data) == 0:
+                continue
+            elif len(loc_data) == 1:
+                row = loc_data.iloc[0]
+            elif len(loc_data) > 1:
+                row = loc_data.loc[loc_data.SAMPLE_DATETIME.idxmin()] 
+            data = []
+            for col in df.keys():
+                data.append((col,row[col]))
+            rows.append(dict(data))
+    out_data = pd.DataFrame(rows)
+    return out_data
+
 P = pyproj.Proj('EPSG:26919')
 
 save_folder = base_folder +'/figs'
@@ -123,12 +162,8 @@ save_folder = base_folder +'/figs'
 #%%
 
 gw_data_path_old = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD1600_report\DRAFT_LD1600Dataset_Cleaned_08Oct2026.xlsx"
-gw_data_path = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD1600_report\PFAS_GW_DATA_NOV26.xlsx"
-sl_data_path = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD1600_report\PFAS_SL_DATA_NOV26.xlsx"
-
-
-ref_table_path = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD1600_report\Reference Table.xlsx"
-
+gw_data_path = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD1600_report\PFAS_GW_DATA_LONG_25NOV26.xlsx"
+sl_data_path = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD1600_report\PFAS_SL_DATA_LONG_25NOV26.xlsx"
 
 gw = pd.read_excel(gw_data_path,sheet_name='Sheet 1')
 sl = pd.read_excel(sl_data_path,sheet_name='Sheet 1')
@@ -223,7 +258,7 @@ for per in percent:
 colors = [pie_color.gt1k,pie_color.bt100_1k,pie_color.bt20_100,pie_color.lt20]
 
 
-fig = pl.figure(1)
+fig = pl.figure(1,figsize=[8,5])
 fig.clf()
 ax = fig.add_subplot(111)
 ax.pie(size,labels=labels,colors=colors, startangle = 90,wedgeprops = {'edgecolor':'w'})
@@ -243,7 +278,7 @@ ax.legend(leg, leg_text,bbox_to_anchor=(1.05, 0.5), loc='center left',frameon=Fa
 ax.text(.72,.72,'n = {}'.format(len(pie_data)))
 
 fig.savefig(save_folder+'/01_pie_chart_a.pdf',bbox_inches='tight')
-
+fig.savefig(save_folder+'/01_pie_chart_a.png',bbox_inches='tight',dpi=300)
 
 #%% Fig 2 pie chart alternative , include ND.
 
@@ -261,20 +296,33 @@ for per in percent:
 
 
 
-colors = [pie_color.gt1k,pie_color.bt100_1k,pie_color.bt20_100,pie_color.lt20,pie_color.nd]
+colors = [pie_color.gt1k,pie_color.bt100_1k,pie_color.bt20_100,pie_color.lt20,pie_color.lt20]
 
 
-fig = pl.figure(1)
+fig = pl.figure(1,figsize=[8,5])
 fig.clf()
 ax = fig.add_subplot(111)
-ax.pie(size,labels=labels,colors=colors, startangle = 90,wedgeprops = {'edgecolor':'w'})
+wedges,*_ = ax.pie(size,labels=labels,colors=colors, startangle = 90,wedgeprops = {'edgecolor':'w'})
+
+hatches = ['','','','','+']
+for wedge, hatch in zip(wedges, hatches):
+  wedge.set_hatch(hatch)
 
 
-leg = [Line2D([0], [0], color=pie_color.nd, lw=4),
-       Line2D([0], [0], color=pie_color.lt20, lw=4),
-       Line2D([0], [0], color=pie_color.bt20_100, lw=4),
-       Line2D([0], [0], color=pie_color.bt100_1k, lw=4),
-       Line2D([0], [0], color=pie_color.gt1k, lw=4)]
+
+
+
+# leg = [Line2D([0], [0], color=pie_color.nd, lw=4),
+#        Line2D([0], [0], color=pie_color.lt20, lw=4),
+#        Line2D([0], [0], color=pie_color.bt20_100, lw=4),
+#        Line2D([0], [0], color=pie_color.bt100_1k, lw=4),
+#        Line2D([0], [0], color=pie_color.gt1k, lw=4)]
+
+leg = [mpatches.Patch( facecolor=pie_color.lt20, hatch='+',edgecolor='white'),
+       mpatches.Patch( facecolor=pie_color.lt20,),
+       mpatches.Patch( facecolor=pie_color.bt20_100, ),
+       mpatches.Patch( facecolor=pie_color.bt100_1k, ),
+       mpatches.Patch( facecolor=pie_color.gt1k, )]
 
 leg_text = ['Wells with Non-Detect',
             'Wells between Non-Detect and 20 ppt',
@@ -286,11 +334,18 @@ ax.legend(leg, leg_text,bbox_to_anchor=(1.05, 0.5), loc='center left',frameon=Fa
 ax.text(.72,.72,'n = {}'.format(len(pie_data)))
 
 fig.savefig(save_folder+'/02_pie_chart_b.pdf',bbox_inches='tight')
+fig.savefig(save_folder+'/02_pie_chart_b.png',bbox_inches='tight',dpi=300)
 
 #%% figure 2 alternative probability distribution of concentration 
 
 hist_data = pie_data[pie_data.CONCENTRATION < 20000].CONCENTRATION
-count, edge = np.histogram(hist_data,bins=20000)
+
+bins = np.logspace(-1, 4.3,num=100)
+bins = np.insert(bins,0,0)
+
+bins = np.arange(0,20000,.5)
+
+count, edge = np.histogram(hist_data,bins=bins)
 
 hist_cum = np.cumsum(count) / len(hist_data)
 
@@ -313,7 +368,7 @@ ax.plot(hist_cum,'k')
 ax.set_xlim([1,20000])
 ax.set_xlabel('Sum6 Concentration (ppt)')
 ax.set_ylabel('Cumulative Fraction')
-
+ax.set_title('Groundwater: Sum of 6')
 fig.savefig(save_folder+'/04_concentration_cdf.pdf')
 
 
@@ -589,19 +644,8 @@ for i,param in enumerate(params_pfas_class):
 
 fig.savefig(save_folder+'/14_concentration_all_cdf_soil.pdf',bbox_inches='tight')
 #%% figure 8 from 2025 report distance 
-# load distance
-dist = pd.read_excel(ref_table_path, sheet_name='DISTANCE')
-dist = dist[['SAMPLE_POINT_NUMBER','NEAR_DIST']]
-
-scatter = []
-for row in pie_data.iterrows():
-    row = row[1]
-    d = dist[dist.SAMPLE_POINT_NUMBER == row.SAMPLE_POINT_SEQ].NEAR_DIST.tolist()
-    if len(d) == 1:
-        scatter.append([ d[0], row.CONCENTRATION ])
-
-#%%
-scatter = np.array(scatter)
+scatter = [pie_data.NEAR_DIST_FT.to_list(),pie_data.CONCENTRATION.to_list()]
+scatter = np.array(scatter).T
 
 I = scatter[:,1] >= 20
 
@@ -770,9 +814,55 @@ pl.legend(reverse=True)
 
 
 
-fig.savefig(save_folder+'/20_concentration_by_tier.pdf',bbox_inches='tight')
+fig.savefig(save_folder+'/20_concentration_by_tier_gw.pdf',bbox_inches='tight')
 
-#%% figure 9 alternative cdf 
+
+#%% concentration by teir soil
+T1 = representative_concentration(sl[sl.SITE_TIER == 'TIER I'], params_pfas_class)
+T2 = representative_concentration(sl[sl.SITE_TIER == 'TIER II'], params_pfas_class)
+T3 = representative_concentration(sl[sl.SITE_TIER == 'TIER III'], params_pfas_class)
+T4 = representative_concentration(sl[sl.SITE_TIER == 'TIER IV'], params_pfas_class)
+TA = representative_concentration(sl[sl.SITE_TIER.isin(['CLASS A', 'TIER NA'])], params_pfas_class)
+
+n_T1 = len(set(T1.SAMPLE_POINT_SEQ))
+n_T2 = len(set(T2.SAMPLE_POINT_SEQ))
+n_T3 = len(set(T3.SAMPLE_POINT_SEQ))
+n_T4 = len(set(T4.SAMPLE_POINT_SEQ))
+n_TA = len(set(TA.SAMPLE_POINT_SEQ))
+                                     
+bar_x = ['Tier I\nn = {}'.format(n_T1), 'Tier II\nn = {}'.format(n_T2),
+         'Tier III\nn = {}'.format(n_T3), 'Tier IV\nn = {}'.format(n_T4),
+         'Tier NA\nn = {}'.format(n_TA),]
+
+bar_data = []
+
+for param in params_pfas_class:
+    bar_data.append( [ T1[T1.PARAMETER == param].CONCENTRATION.mean(),
+                       T2[T2.PARAMETER == param].CONCENTRATION.mean(),
+                       T3[T3.PARAMETER == param].CONCENTRATION.mean(),
+                       T4[T4.PARAMETER == param].CONCENTRATION.mean(),
+                       TA[TA.PARAMETER == param].CONCENTRATION.mean(),
+                       ])
+
+bar_data = np.array(bar_data)
+
+fig = pl.figure(1)
+fig.clf()
+pl.bar(bar_x,bar_data[0],color = avg_color.preCA,label= 'Precursor PFCA')
+pl.bar(bar_x,bar_data[1],bottom = bar_data[0],color = avg_color.shortCA,label= 'Short-Chain PFCA')
+pl.bar(bar_x,bar_data[2],bottom = np.sum(bar_data[:2,:],axis=0),color = avg_color.longCA,label= 'Long-Chain PFCA')
+pl.bar(bar_x,bar_data[3],bottom = np.sum(bar_data[:3,:],axis=0),color = avg_color.preSA,label= 'Precursor PFSA')
+pl.bar(bar_x,bar_data[4],bottom = np.sum(bar_data[:4,:],axis=0),color = avg_color.shortSA,label= 'Short-Chain PFSA')
+pl.bar(bar_x,bar_data[5],bottom = np.sum(bar_data[:5,:],axis=0),color = avg_color.longSA,label= 'Long-Chain PFSA')
+
+pl.legend(reverse=True)
+
+
+
+fig.savefig(save_folder+'/21_concentration_by_tier_sl.pdf',bbox_inches='tight')
+
+
+#%% figure 9 alternative cdf gw
 
 bins = np.arange(0,1000,1)
 bins = np.append( bins , np.arange(1000,30000,100) )
@@ -801,12 +891,47 @@ ax.plot(edge[1:],cuml4,label='Tier IV')
 ax.plot(edge[1:],cumlA,label='Class A, Unconfirmed')
 
 ax.legend()
+ax.set_title('Groundwater: Sum of 6')
 ax.set_xlabel('Concentration (ppt)')
 ax.set_ylabel('Cumulative Fraction')
-fig.savefig(save_folder+'/21_concentration_by_tier_b.pdf',bbox_inches='tight')
+fig.savefig(save_folder+'/22_concentration_by_tier_b_gw.pdf',bbox_inches='tight')
 
 
+#%% figure 9 alternative cdf soil
+bins = np.logspace(-1, 5.5,num=50)
+bins = np.insert(bins,0,0)
 
+# bins = np.arange(0,1000,1)
+# bins = np.append( bins , np.arange(1000,30000,100) )
+
+# bins = np.logspace(0, 5)
+count1, edge = np.histogram(pie_data_sl[pie_data_sl.SITE_TIER == 'TIER I'].CONCENTRATION,bins=bins)
+count2, _ = np.histogram(pie_data_sl[pie_data_sl.SITE_TIER == 'TIER II'].CONCENTRATION,bins=bins)
+count3, _ = np.histogram(pie_data_sl[pie_data_sl.SITE_TIER == 'TIER III'].CONCENTRATION,bins=bins)
+count4, _ = np.histogram(pie_data_sl[pie_data_sl.SITE_TIER == 'TIER IV'].CONCENTRATION,bins=bins)
+countA, _ = np.histogram(pie_data_sl[pie_data_sl.SITE_TIER.isin(['CLASS A', 'TIER NA'])].CONCENTRATION,bins=bins)
+
+cuml1 = np.cumsum(count1) / sum(count1)
+cuml2 = np.cumsum(count2) / sum(count2)
+cuml3 = np.cumsum(count3) / sum(count3)
+cuml4 = np.cumsum(count4) / sum(count4)
+cumlA = np.cumsum(countA) / sum(countA)
+
+fig = pl.figure(1)
+fig.clf()
+ax = fig.add_subplot(111)
+ax.set_xscale('log')
+ax.plot(edge[1:],cuml1,label='Tier I')
+ax.plot(edge[1:],cuml2,label='Tier II')
+ax.plot(edge[1:],cuml3,label='Tier III')
+ax.plot(edge[1:],cuml4,label='Tier IV')
+ax.plot(edge[1:],cumlA,label='Class A, Unconfirmed')
+
+ax.legend()
+ax.set_title('Soil: Sum of 6')
+ax.set_xlabel('Concentration (ppt)')
+ax.set_ylabel('Cumulative Fraction')
+fig.savefig(save_folder+'/23_concentration_by_tier_b_sl.pdf',bbox_inches='tight')
 
 #%% source stats 
 src_table = pd.DataFrame(columns = ['Generator','Number of Locations','Number of > 20','Number of Sites'])
@@ -830,7 +955,7 @@ ax = fig.add_subplot(111)
 ax.axis('off')
 tbl = ax.table(cellText=src_table.values, colLabels=src_table.columns, loc='center',cellLoc='center')
 
-fig.savefig(save_folder+'/17_source_table.pdf',bbox_inches='tight')
+fig.savefig(save_folder+'/24_source_table.pdf',bbox_inches='tight')
 
 
 
@@ -875,61 +1000,7 @@ ax.legend()
 ax.set_ylabel('Percent Detected\nNumber of Sources')
 ax.set_xticks(x,labels=name,rotation=90)
 ax.set_title('Groundwater')
-fig.savefig(save_folder+'/18_occurance_percent.pdf',bbox_inches='tight')
-
-
-
-#%% fig 6 alternative pdf soil
-
-
-
-filename = ['sludge', 'landfill','septage']
-
-for j,data in enumerate([sludge_sl,landfill_sl,septage_sl]):
-    pl.close(fig)
-    fig = pl.figure(1,figsize=[20,8.5])
-    fig.clf() 
-    for i,param in enumerate(params_pfas_class):
-        hist_data = data[data.PARAMETER == param].CONCENTRATION
-        bins = np.logspace(-1, 5.5,num=20)
-        bins = np.insert(bins,0,0)
-        
-        count, edge = np.histogram(hist_data,bins=bins)
-        
-        fraction = count / len(hist_data)
-        fraction = fraction / max(fraction[1:])
-        cuml = np.cumsum(count)/ len(hist_data)
-        
-        ax = fig.add_subplot(2,3,i+1)
-        ax.plot(edge[:-1],fraction,'k', label = 'concentration')
-        ax.set_xscale('log')   
-        # ax2 = ax.twinx()
-        ax.plot(edge[:-1],cuml, label='cumulative fraction') 
-        
-        ylim1 = max(fraction[1:])+.01 
-        ylim = min(cuml)
-        
-        ax.vlines(hist_data.mean(),0,1,color='tab:orange',label='mean')
-        ax.vlines(hist_data.median(),0,1,'r',label='median')
-        
-        if i == 0:
-            handles1, labels1 = ax.get_legend_handles_labels()
-            # handles2, labels2 = ax2.get_legend_handles_labels()
-            ax.legend(handles1 , labels1 , loc="lower right")
-            
-        ax.set_title(param)
-        
-        if hist_data.median() == 0:
-            ax.text(1000,.5,'median = 0')
-        
-        
-        ax.set_xlabel('Concentration (ppt)')
-        ax.set_ylabel('Fraction/Cumulative Fraction')
-        # ax2.set_ylabel('Cumulative Fraction')
-        ax.set_ylim([0,1])
-    
-    fig.savefig(save_folder+'/{:02}_concentration_{}_cdf_soil.pdf'.format(20+j,filename[j]),bbox_inches='tight')
-
+fig.savefig(save_folder+'/25_occurance_percent.pdf',bbox_inches='tight')
 
 #%% source geographic distribution 
 
@@ -976,9 +1047,9 @@ for pdf in pdfs:
 merger.write(mergered_file)
 merger.close()
 
-
+#%%
 time1 = time.time()
-print((time1-time0)/60)
+print('Code took {:.2f} minutes to complete'.format ( (time1-time0)/60 ) ) 
 
 # for pdf in pdfs:
 #     os.remove(pdf)
