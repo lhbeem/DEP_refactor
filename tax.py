@@ -55,7 +55,7 @@ def get_ml(town,maplot):
         l = mm[1]
         if mm[2] != 0:
             l += mm[2]
-    elif town.lower() in ['biddeford','dayton','eliot','gorham','pownal','standish','topsham','west paris','poland']:
+    elif town.lower() in ['acton','biddeford','dayton','eliot','gorham','pownal','standish','topsham','west paris','poland']:
         # m-l
         mm = maplot.split('-')
         m = mm[0]

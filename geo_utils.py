@@ -163,10 +163,12 @@ def get_surficial(x,y):
     
     if len(unit) == 1:
         status = 1
+        return unit.UNIT.tolist()[0] , unit.Explanatio.tolist()[0] , status
     else:
-        status = 0
+        status = 0 # No data at location (outside 24k maps)
+        return status,status,status
     
-    return unit.UNIT.tolist()[0] , unit.Explanatio.tolist()[0] , status
+    
 
 def get_bedrock(x,y):
     # get bedrock name and description  for a point

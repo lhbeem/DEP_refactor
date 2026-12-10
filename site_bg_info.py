@@ -48,7 +48,7 @@ def main(args):
     # print surficial geology 
     unit, description, status = geo_utils.get_surficial(x,y)
     if status == 0:
-        print('Not only 1 surficial unit returned')
+        print('Surficial Geology outside of 24k coverage, or within water body')
         print('')
     else:
         print('SURFICIAL GEOLOGY')
