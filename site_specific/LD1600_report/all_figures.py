@@ -42,6 +42,17 @@ pl.rcParams.update({
 })
 
 
+# hot colors: yellow --> Red
+# '#ffffb2','#fed976','#feb24c','#fd8d3c','#fc4e2a','#e31a1c','#b10026',
+
+class hot_colors:
+    yellow = '#ffffb2'
+    lighter_orange = '#fed976'
+    light_orange = '#feb24c'
+    orange = '#fd8d3c'
+    dark_orange= '#fc4e2a'
+    red = '#e31a1c'
+    maroon = '#b10026'
 
 class palette:
     blue = '#557fba'
@@ -51,11 +62,11 @@ class palette:
     orange = '#d4a359'
 
 class pie_color:
-    nd = palette.orange
+    nd = palette.blue
     lt20 = palette.blue
-    bt20_100 = palette.red
-    bt100_1k = palette.green
-    gt1k = palette.purple
+    bt20_100 = hot_colors.yellow
+    bt100_1k = hot_colors.orange
+    gt1k = hot_colors.red
 
 
 class avg_color:
@@ -168,8 +179,8 @@ sl_data_path = r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\LD
 gw = pd.read_excel(gw_data_path,sheet_name='Sheet 1')
 sl = pd.read_excel(sl_data_path,sheet_name='Sheet 1')
 
-# load maine outline
-outline = gpd.read_file(r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\geo_files\lo_res_maine.gpkg")
+# # load maine outline
+# outline = gpd.read_file(r"C:\Users\Lucas.Beem\OneDrive - State of Maine\Documents\data\geo_files\lo_res_maine.gpkg")
 
 
 
@@ -240,7 +251,7 @@ fig.savefig(save_folder+'/00_basic_stats.pdf',bbox_inches='tight')
 
 
 
-
+    
 #%%
 size = [len(pie_data[pie_data.CONCENTRATION >= 1000]),
         len(pie_data[(pie_data.CONCENTRATION < 1000) & (pie_data.CONCENTRATION >= 100)]),
@@ -318,7 +329,7 @@ for wedge, hatch in zip(wedges, hatches):
 #        Line2D([0], [0], color=pie_color.bt100_1k, lw=4),
 #        Line2D([0], [0], color=pie_color.gt1k, lw=4)]
 
-leg = [mpatches.Patch( facecolor=pie_color.lt20, hatch='+',edgecolor='white'),
+leg = [mpatches.Patch( facecolor=pie_color.lt20, hatch='//',edgecolor='white'),
        mpatches.Patch( facecolor=pie_color.lt20,),
        mpatches.Patch( facecolor=pie_color.bt20_100, ),
        mpatches.Patch( facecolor=pie_color.bt100_1k, ),
@@ -964,6 +975,9 @@ fig.savefig(save_folder+'/24_source_table.pdf',bbox_inches='tight')
 
 parameters = set(gw.PARAMETER)
 
+
+
+
 name = []
 detect = []
 source = []
@@ -992,16 +1006,64 @@ ax = fig.add_subplot(111)
 # ax2 = ax.twinx() 
 x = np.arange(len(detect))
 ax.bar(x-0.3 / 2, detect, width = .3,label='Detection')
-ax.bar(x+0.3 / 2, source,width = .3, label='Source',color=palette.orange)
+# ax.bar(x+0.3 / 2, source,width = .3, label='Source',color=palette.orange)
 
 
 
 ax.legend()
-ax.set_ylabel('Percent Detected\nNumber of Sources')
+# ax.set_ylabel('Percent Detected\nNumber of Sources')
+ax.set_ylabel('Percent of Samples with Detection')
 ax.set_xticks(x,labels=name,rotation=90)
 ax.set_title('Groundwater')
 fig.savefig(save_folder+'/25_occurance_percent.pdf',bbox_inches='tight')
 
+#%%
+parameters = set(gw.PARAMETER)
+
+for data_in,title in zip( [gw,sl], ['groundwater','soil']):
+    
+    
+    name = []
+    detect = []
+    source = []
+    for parameter in parameters:
+        if parameter.startswith('AVERAGE') or parameter.startswith('HAZARD') or parameter.startswith('TOTAL') or parameter.startswith('SUM'):
+            continue
+        
+        data = data_in[data_in.PARAMETER == parameter]
+        data = data[data.CONCENTRATION > 0]
+        det = len(set(data.SAMPLE_POINT_SEQ))
+        src  = len(set(data.LICENSEE)) 
+        
+        name.append(parameter)
+        detect.append(det / len(unique_locations) * 100 )
+        source.append( src )
+    
+    
+    index = np.argsort(detect)[::-1]
+    name = np.array(name)[index]
+    detect = np.array(detect)[index]
+    source = np.array(source)[index]
+    
+    fig = pl.figure(1)
+    fig.clf()
+    ax = fig.add_subplot(111)
+    # ax2 = ax.twinx() 
+    x = np.arange(len(detect))
+    ax.bar(x-0.3 / 2, detect, width = .3,label='Detection')
+    # ax.bar(x+0.3 / 2, source,width = .3, label='Source',color=palette.orange)
+    
+    
+    
+    # ax.legend()
+    # ax.set_ylabel('Percent Detected\nNumber of Sources')
+    ax.set_ylabel('Percent of Samples with Detection')
+    ax.set_xticks(x,labels=name,rotation=90)
+    ax.set_title(title)
+    fig.savefig(save_folder+'/{}_occurance_percent.pdf'.format(title),bbox_inches='tight')
+    
+    ax.set_yscale('log')
+    fig.savefig(save_folder+'/{}_occurance_percent_log.pdf'.format(title),bbox_inches='tight')
 #%% source geographic distribution 
 
 # if there are more than 10 samples
