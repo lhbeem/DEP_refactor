@@ -485,11 +485,11 @@ filename = ['sludge', 'landfill','septage']
 
 for j,data in enumerate([sludge,landfill,septage,sludge_sl,landfill_sl,septage_sl]):
     pl.close(fig)
-    fig = pl.figure(1,figsize=[20,8.5])
+    fig = pl.figure(1,figsize=[20,12])
     fig.clf() 
     for i,param in enumerate(params_pfas_class):
         hist_data = data[data.PARAMETER == param].CONCENTRATION
-        if j > 2:
+        if j >= 0:
             bins = np.logspace(-1, 5.5,num=20)
         else:
             bins = np.logspace(-1, 5.5,num=50)
@@ -545,7 +545,7 @@ for j,data in enumerate([sludge,landfill,septage,sludge_sl,landfill_sl,septage_s
 
 color = ['tab:blue','tab:orange','tab:green']
 pl.close(fig)
-fig = pl.figure(1,figsize=[20,8.5])
+fig = pl.figure(1,figsize=[20,11])
 fig.clf() 
 
 for i,param in enumerate(params_pfas_class):
@@ -557,7 +557,7 @@ for i,param in enumerate(params_pfas_class):
 
     
         hist_data = data[data.PARAMETER == param].CONCENTRATION
-        bins = np.logspace(-1, 5.5)
+        bins = np.logspace(-1, 5.5,num=20)
         bins = np.insert(bins,0,0)
         
         count, edge = np.histogram(hist_data,bins=bins)
@@ -565,8 +565,9 @@ for i,param in enumerate(params_pfas_class):
         fraction = np.array( count / len(hist_data) )
         cuml = np.cumsum(count)/ len(hist_data)
         
-        ax.plot(edge[:-1],fraction / fraction[1:].max(),color=color[j], label = 'concentration')
+        # ax.plot(edge[:-1],fraction / fraction[1:].max(),color=color[j], label = 'concentration')
            
+
         
         ax.plot(edge[:-1],cuml,color=color[j], label='cumulative fraction') 
         
@@ -975,9 +976,6 @@ fig.savefig(save_folder+'/24_source_table.pdf',bbox_inches='tight')
 
 parameters = set(gw.PARAMETER)
 
-
-
-
 name = []
 detect = []
 source = []
@@ -1115,4 +1113,38 @@ print('Code took {:.2f} minutes to complete'.format ( (time1-time0)/60 ) )
 
 # for pdf in pdfs:
 #     os.remove(pdf)
+
+
+
+#%% doing PFAS type bin counts
+
+sa = sludge[sludge.PARAMETER == 'TOTAL Long-Chain PFCAs']
+sb = sludge[sludge.PARAMETER == 'TOTAL Long-Chain PFSAs']
+la = landfill[landfill.PARAMETER == 'TOTAL Long-Chain PFCAs']
+lb = landfill[landfill.PARAMETER == 'TOTAL Long-Chain PFSAs']
+spa = septage[septage.PARAMETER == 'TOTAL Long-Chain PFCAs']
+spb = septage[septage.PARAMETER == 'TOTAL Long-Chain PFSAs']
+
+thress = [0,50, 100,200,300,400,500,1000]
+print('Long-Chain PFCAs')
+print('{:10}{:>10}{:>10}{:>10}'.format('','slud','land','sept'))
+print('{:>10}{:10}{:10}{:10}'.format('all',len(sa),len(la),len(spa)))
+
+for thres in thress:
+    a = sa[sa.CONCENTRATION>thres]
+    b = la[la.CONCENTRATION>thres]
+    c = spa[spa.CONCENTRATION>thres]
+    print('{:10}{:10}{:10}{:10}'.format(thres,len(a),len(b),len(c)))
+
+print('Long-Chain PFASs')
+print('{:10}{:>10}{:>10}{:>10}'.format('','slud','land','sept'))
+print('{:>10}{:10}{:10}{:10}'.format('all',len(sb),len(lb),len(spb)))
+
+for thres in thress:
+    a = sb[sb.CONCENTRATION>thres]
+    b = lb[lb.CONCENTRATION>thres]
+    c = spb[spb.CONCENTRATION>thres]
+    print('{:10}{:10}{:10}{:10}'.format(thres,len(a),len(b),len(c)))
+
+
 
